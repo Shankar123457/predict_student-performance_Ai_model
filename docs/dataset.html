@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Showcase - Dataset Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f0e;
+      --bg-card: #131614;
+      --bg-secondary: #1a1d1b;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text-primary: #f0f0ed;
+      --text-secondary: rgba(240,240,237,0.60);
+      --text-tertiary: rgba(240,240,237,0.35);
+      --accent: #1D9E75;
+      --font-display: "Syne", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+    body { background: var(--bg); color: var(--text-primary); font-family: var(--font-display); }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,14,0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .nav-links { list-style: none; display: flex; gap: 1.25rem; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4.5rem 2rem 2rem;
+    }
+    .hero-label {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.9rem;
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.8rem;
+    }
+    .hero-sub {
+      max-width: 760px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 3rem; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .section-line { flex: 1; height: 0.5px; background: var(--border); }
+    .card {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card:hover { border-color: var(--border-hover); background: var(--bg-secondary); }
+    .card h2 { font-size: 17px; margin-bottom: 0.8rem; }
+    .card p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 0.7rem; }
+    .canvas-wrap { position: relative; height: 360px; }
+    .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .controls label {
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .controls select {
+      border: 0.5px solid var(--border);
+      background: #0f1211;
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .controls input[type="checkbox"] { accent-color: var(--accent); }
+    .status {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    @media (max-width: 860px) {
+      nav { padding: 0 1rem; }
+      .hero, main { padding-left: 1rem; padding-right: 1rem; }
+      .canvas-wrap { height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">ml-showcase / cse275</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="performance.html">Model Performance</a></li>
+      <li><a href="dataset.html">Dataset</a></li>
+      <li><a href="model-code.html">Model Code</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-label">Dataset explorer</div>
+    <h1 class="hero-title">Dataset values in graph form</h1>
+    <p class="hero-sub">
+      This page plots dataset values directly from your real CSV. The first graph shows all numeric columns together
+      (normalized to 0 to 1 so all scales are visible), and the second graph shows raw values for a selected column.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-heading">
+        <span class="section-label">All values graph</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <h2>All numeric columns (normalized)</h2>
+        <p>Every numeric column is plotted as a connected line across rows, so all values are visible in one graph.</p>
+        <div class="controls">
+          <label for="focusColumnSelect">Focus column</label>
+          <select id="focusColumnSelect"></select>
+          <label for="showOnlyFocus">
+            <input type="checkbox" id="showOnlyFocus" />
+            Show only focused
+          </label>
+          <label for="smoothLines">
+            <input type="checkbox" id="smoothLines" checked />
+            Smooth lines
+          </label>
+        </div>
+        <div class="canvas-wrap"><canvas id="allColumnsChart"></canvas></div>
+      </article>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Single column graph</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <h2>Raw values by selected feature</h2>
+        <div class="controls">
+          <label for="columnSelect">Choose column</label>
+          <select id="columnSelect"></select>
+          <span id="datasetStatus" class="status"></span>
+        </div>
+        <div class="canvas-wrap"><canvas id="singleColumnChart"></canvas></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const allChartCtx = document.getElementById("allColumnsChart");
+    const singleChartCtx = document.getElementById("singleColumnChart");
+    const columnSelect = document.getElementById("columnSelect");
+    const focusColumnSelect = document.getElementById("focusColumnSelect");
+    const showOnlyFocus = document.getElementById("showOnlyFocus");
+    const smoothLines = document.getElementById("smoothLines");
+    const datasetStatus = document.getElementById("datasetStatus");
+
+    const palette = ["#1D9E75", "#8AD4FF", "#CFA0FF", "#FFB870", "#FF8FA3", "#B6E880", "#77D9E8", "#F7A8FF"];
+    let datasetPayload = null;
+    let singleChart = null;
+    let allColumnsChart = null;
+
+    function movingAverage(values, windowSize) {
+      if (windowSize <= 1 || values.length < windowSize) {
+        return values;
+      }
+      const halfWindow = Math.floor(windowSize / 2);
+      return values.map((_, idx) => {
+        const start = Math.max(0, idx - halfWindow);
+        const end = Math.min(values.length - 1, idx + halfWindow);
+        let total = 0;
+        let count = 0;
+        for (let i = start; i <= end; i++) {
+          total += values[i];
+          count++;
+        }
+        return total / count;
+      });
+    }
+
+    function buildAllColumnsChart(payload) {
+      const focusColumn = focusColumnSelect.value;
+      const focusEnabled = focusColumn !== "__all__";
+      const onlyFocused = showOnlyFocus.checked && focusEnabled;
+      const applySmoothing = smoothLines.checked;
+
+      const datasets = payload.columns
+        .filter((col) => !onlyFocused || col === focusColumn)
+        .map((col, index) => {
+          const isFocus = col === focusColumn;
+          const rawData = payload.normalized_values[col];
+          const data = applySmoothing ? movingAverage(rawData, 7) : rawData;
+          return {
+            label: col,
+            data,
+            borderColor: (focusEnabled && !isFocus) ? "rgba(160,160,160,0.18)" : palette[index % palette.length],
+            borderWidth: (focusEnabled && !isFocus) ? 1 : 2.4,
+            pointRadius: 0,
+            tension: applySmoothing ? 0.35 : 0.2,
+            fill: false
+          };
+        });
+
+      if (allColumnsChart) {
+        allColumnsChart.destroy();
+      }
+
+      allColumnsChart = new Chart(allChartCtx, {
+        type: "line",
+        data: { labels: payload.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "rgba(240,240,237,0.65)", boxWidth: 12 }, maxHeight: 56 },
+            tooltip: { mode: "index", intersect: false }
+          },
+          interaction: { mode: "nearest", intersect: false },
+          scales: {
+            x: {
+              ticks: { color: "rgba(240,240,237,0.55)", maxTicksLimit: 10 },
+              grid: { color: "rgba(255,255,255,0.05)" }
+            },
+            y: {
+              min: 0,
+              max: 1,
+              title: { display: true, text: "Normalized value (0-1)", color: "rgba(240,240,237,0.7)" },
+              ticks: { color: "rgba(240,240,237,0.55)" },
+              grid: { color: "rgba(255,255,255,0.05)" }
+            }
+          }
+        }
+      });
+    }
+
+    function renderSingleColumn(columnName) {
+      const values = datasetPayload.values[columnName];
+      if (singleChart) {
+        singleChart.destroy();
+      }
+      singleChart = new Chart(singleChartCtx, {
+        type: "line",
+        data: {
+          labels: datasetPayload.labels,
+          datasets: [{
+            label: columnName,
+            data: values,
+            borderColor: "#1D9E75",
+            backgroundColor: "rgba(29,158,117,0.12)",
+            borderWidth: 2,
+            pointRadius: 2,
+            pointBackgroundColor: "#1D9E75",
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              ticks: { color: "rgba(240,240,237,0.55)", maxTicksLimit: 10 },
+              grid: { color: "rgba(255,255,255,0.05)" }
+            },
+            y: {
+              ticks: { color: "rgba(240,240,237,0.55)" },
+              grid: { color: "rgba(255,255,255,0.05)" }
+            }
+          }
+        }
+      });
+    }
+
+    async function loadDataset() {
+      datasetStatus.textContent = "Loading dataset...";
+      const response = await fetch("/api/dataset");
+      const contentType = response.headers.get("content-type") || "";
+      let payload = null;
+
+      if (contentType.includes("application/json")) {
+        payload = await response.json();
+      } else {
+        const raw = await response.text();
+        throw new Error(
+          "Dataset API did not return JSON. Start backend with: py app.py and open http://127.0.0.1:5000/dataset.html. Server response starts with: " +
+          raw.slice(0, 80)
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(payload.error || "Could not load dataset");
+      }
+
+      datasetPayload = payload;
+      datasetStatus.textContent =
+        "Showing " + payload.row_count_plotted + " of " + payload.row_count_total + " rows";
+
+      columnSelect.innerHTML = "";
+      payload.columns.forEach((columnName) => {
+        const option = document.createElement("option");
+        option.value = columnName;
+        option.textContent = columnName;
+        columnSelect.appendChild(option);
+      });
+
+      focusColumnSelect.innerHTML = "";
+      const allOption = document.createElement("option");
+      allOption.value = "__all__";
+      allOption.textContent = "All columns";
+      focusColumnSelect.appendChild(allOption);
+      payload.columns.forEach((columnName) => {
+        const option = document.createElement("option");
+        option.value = columnName;
+        option.textContent = columnName;
+        focusColumnSelect.appendChild(option);
+      });
+
+      buildAllColumnsChart(payload);
+      renderSingleColumn(payload.columns[0]);
+    }
+
+    columnSelect.addEventListener("change", function () {
+      renderSingleColumn(columnSelect.value);
+    });
+    focusColumnSelect.addEventListener("change", function () {
+      buildAllColumnsChart(datasetPayload);
+    });
+    showOnlyFocus.addEventListener("change", function () {
+      buildAllColumnsChart(datasetPayload);
+    });
+    smoothLines.addEventListener("change", function () {
+      buildAllColumnsChart(datasetPayload);
+    });
+
+    loadDataset().catch((error) => {
+      const hint = " Ensure backend is running with: py app.py, then open http://127.0.0.1:5000/dataset.html";
+      datasetStatus.textContent = "Dataset load failed: " + error.message + "." + hint;
+    });
+  </script>
+</body>
+</html>

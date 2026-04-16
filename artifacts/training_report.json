@@ -1,0 +1,65 @@
+{
+  "v1": {
+    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v1_model.pkl",
+    "task_type": "regression",
+    "metrics": {
+      "mae": 1.5988680924258447,
+      "rmse": 2.329461610967808,
+      "r2": 0.7353631364008779
+    },
+    "best_params": {}
+  },
+  "v2": {
+    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v2_model.pkl",
+    "task_type": "regression",
+    "metrics": {
+      "mae": 1.0630379746835446,
+      "rmse": 1.7377845928478133,
+      "r2": 0.8527242950645454
+    },
+    "best_params": {}
+  },
+  "v3": {
+    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v3_model.pkl",
+    "task_type": "regression",
+    "metrics": {
+      "mae": 1.1145569620253168,
+      "rmse": 1.835143908405268,
+      "r2": 0.8357597951114306
+    },
+    "best_params": {
+      "model__max_depth": null,
+      "model__min_samples_leaf": 1,
+      "model__n_estimators": 200,
+      "poly__degree": 1
+    }
+  },
+  "v4": {
+    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v4_model.pkl",
+    "task_type": "regression",
+    "metrics": {
+      "mae": 1.5985326324888616,
+      "rmse": 2.5168910470873676,
+      "r2": 0.691064328694619
+    },
+    "best_params": {}
+  },
+  "v5": {
+    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v5_model.pkl",
+    "task_type": "regression",
+    "metrics": {
+      "mae": 1.1084997531744418,
+      "rmse": 1.7903390408642819,
+      "r2": 0.8436817121492471
+    },
+    "best_params": {
+      "feature_select__percentile": 88,
+      "model__l2_regularization": 0.31861719474409317,
+      "model__learning_rate": 0.05301826217590948,
+      "model__max_depth": 10,
+      "model__max_iter": 220,
+      "model__max_leaf_nodes": 38,
+      "model__min_samples_leaf": 12
+    }
+  }
+}

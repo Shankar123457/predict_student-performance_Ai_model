@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Showcase - Model Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f0e;
+      --bg-card: #131614;
+      --bg-secondary: #1a1d1b;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text-primary: #f0f0ed;
+      --text-secondary: rgba(240,240,237,0.60);
+      --text-tertiary: rgba(240,240,237,0.35);
+      --accent: #1D9E75;
+      --font-display: "Syne", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+    body { background: var(--bg); color: var(--text-primary); font-family: var(--font-display); }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,14,0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .nav-links { list-style: none; display: flex; gap: 1.25rem; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4.5rem 2rem 2rem;
+    }
+    .hero-label {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.9rem;
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.8rem;
+    }
+    .hero-sub {
+      max-width: 700px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 3rem; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .section-line { flex: 1; height: 0.5px; background: var(--border); }
+    .card {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card:hover { border-color: var(--border-hover); background: var(--bg-secondary); }
+    .card h2 { font-size: 17px; margin-bottom: 0.8rem; }
+    .card p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .canvas-wrap { position: relative; height: 280px; }
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .explain-card h3 {
+      font-size: 14px;
+      margin-bottom: 0.6rem;
+      color: var(--text-primary);
+    }
+    .explain-card p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 0.55rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+    th, td { padding: 12px; border-bottom: 0.5px solid var(--border); text-align: left; }
+    th { color: var(--text-tertiary); text-transform: uppercase; font-size: 10px; letter-spacing: 0.1em; }
+    td { color: var(--text-secondary); }
+    td:first-child { color: var(--text-primary); }
+
+    @media (max-width: 860px) {
+      nav { padding: 0 1rem; }
+      .hero, main { padding-left: 1rem; padding-right: 1rem; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .explain-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">ml-showcase / cse275</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="performance.html">Model Performance</a></li>
+      <li><a href="dataset.html">Dataset</a></li>
+      <li><a href="model-code.html">Model Code</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-label">Performance analytics</div>
+    <h1 class="hero-title">Model performance from <span style="color:#1D9E75;">V1 to V5</span></h1>
+    <p class="hero-sub">
+      2D visual comparison of error reduction and score growth across versions.
+      Lower MAE/RMSE is better, higher R2 is better.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-heading">
+        <span class="section-label">2D charts</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="chart-grid">
+        <article class="card">
+          <h2>R2 trend (2D line)</h2>
+          <div class="canvas-wrap"><canvas id="r2Chart"></canvas></div>
+        </article>
+        <article class="card">
+          <h2>MAE and RMSE trend (2D line)</h2>
+          <div class="canvas-wrap"><canvas id="errorLineChart"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Simple metric guide</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="explain-grid">
+        <article class="card explain-card">
+          <h3>What is MAE?</h3>
+          <p>MAE means average absolute error. It tells how many grade points the model is off on average.</p>
+          <p>Example: MAE = 1.0 means prediction is usually around 1 mark away from actual grade.</p>
+          <p>Lower MAE is better.</p>
+        </article>
+        <article class="card explain-card">
+          <h3>What is RMSE?</h3>
+          <p>RMSE is also an average error, but it gives extra penalty to big mistakes.</p>
+          <p>If RMSE is much higher than MAE, it means some predictions are very wrong.</p>
+          <p>Lower RMSE is better.</p>
+        </article>
+        <article class="card explain-card">
+          <h3>What is R2?</h3>
+          <p>R2 shows how well the model explains grade differences between students.</p>
+          <p>Closer to 1.0 is better. Around 0 means weak explanation power.</p>
+          <p>Higher R2 is better.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Graph explanation</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <p><strong>R2 trend graph:</strong> this line going up means each new version explains student grade behavior better than previous versions.</p>
+        <p><strong>MAE/RMSE trend graph:</strong> both lines going down means prediction errors are reducing from V1 to V5, so models are becoming more accurate and stable.</p>
+      </article>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Metric table</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>MAE</th>
+              <th>RMSE</th>
+              <th>R2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>V1</td><td>1.3482</td><td>2.1222</td><td>0.7804</td></tr>
+            <tr><td>V2</td><td>1.2724</td><td>1.8491</td><td>0.8333</td></tr>
+            <tr><td>V3</td><td>1.1108</td><td>1.8275</td><td>0.8371</td></tr>
+            <tr><td>V4</td><td>1.0863</td><td>1.7996</td><td>0.8421</td></tr>
+            <tr><td>V5</td><td>1.0570</td><td>1.7052</td><td>0.8582</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const labels = ["V1", "V2", "V3", "V4", "V5"];
+    const r2 = [0.7804, 0.8333, 0.8371, 0.8421, 0.8582];
+    const mae = [1.3482, 1.2724, 1.1108, 1.0863, 1.0570];
+    const rmse = [2.1222, 1.8491, 1.8275, 1.7996, 1.7052];
+
+    new Chart(document.getElementById("r2Chart"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "R2",
+          data: r2,
+          borderColor: "#1D9E75",
+          backgroundColor: "rgba(29,158,117,0.15)",
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: "#1D9E75",
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "rgba(240,240,237,0.6)" }, grid: { color: "rgba(255,255,255,0.05)" } },
+          y: { min: 0.75, max: 0.88, ticks: { color: "rgba(240,240,237,0.6)" }, grid: { color: "rgba(255,255,255,0.05)" } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("errorLineChart"), {
+      type: "line",
+      data: {
+        datasets: [{
+          label: "MAE",
+          data: mae,
+          borderColor: "#5DCAA5",
+          backgroundColor: "rgba(93,202,165,0.12)",
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: "#5DCAA5",
+          fill: false,
+          tension: 0.3
+        }, {
+          label: "RMSE",
+          data: rmse,
+          borderColor: "#8AD4FF",
+          backgroundColor: "rgba(138,212,255,0.10)",
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: "#8AD4FF",
+          fill: false,
+          tension: 0.3
+        }],
+        labels
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "rgba(240,240,237,0.7)" } }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: "Model version", color: "rgba(240,240,237,0.65)" },
+            ticks: { color: "rgba(240,240,237,0.6)" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+          },
+          y: {
+            title: { display: true, text: "Error value (lower better)", color: "rgba(240,240,237,0.65)" },
+            ticks: { color: "rgba(240,240,237,0.6)" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

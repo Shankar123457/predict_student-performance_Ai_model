@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Showcase - Model Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f0e;
+      --bg-card: #131614;
+      --bg-secondary: #1a1d1b;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text-primary: #f0f0ed;
+      --text-secondary: rgba(240,240,237,0.60);
+      --text-tertiary: rgba(240,240,237,0.35);
+      --accent: #1D9E75;
+      --accent-dim: rgba(29,158,117,0.14);
+      --font-display: "Syne", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+    body { background: var(--bg); color: var(--text-primary); font-family: var(--font-display); }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,14,0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .nav-links { list-style: none; display: flex; gap: 1.25rem; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4.4rem 2rem 2rem;
+    }
+    .hero-label {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.9rem;
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.8rem;
+    }
+    .hero-sub {
+      max-width: 700px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 3rem; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .section-line { flex: 1; height: 0.5px; background: var(--border); }
+    .card {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card:hover { border-color: var(--border-hover); background: var(--bg-secondary); }
+
+    .subnav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .subnav-btn {
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      background: #0f1211;
+      color: var(--text-secondary);
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .subnav-btn.active {
+      border-color: rgba(29,158,117,0.35);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .model-panel h2 { font-size: 20px; margin-bottom: 0.6rem; }
+    .model-panel p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 0.7rem;
+    }
+    .mini-title {
+      margin-top: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    pre {
+      overflow-x: auto;
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      background: #0f1211;
+      padding: 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: #d9e3de;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    @media (max-width: 860px) {
+      nav { padding: 0 1rem; }
+      .hero, main { padding-left: 1rem; padding-right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">ml-showcase / cse275</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="performance.html">Model Performance</a></li>
+      <li><a href="dataset.html">Dataset</a></li>
+      <li><a href="model-code.html">Model Code</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-label">Architecture journey</div>
+    <h1 class="hero-title">V1 to V5 model code breakdown</h1>
+    <p class="hero-sub">
+      Use the sub-navigation to switch model versions. Each section shows what problem that version solves,
+      why it is upgraded, and representative code.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Model tabs</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <div class="subnav">
+          <button class="subnav-btn active" data-version="v1">V1</button>
+          <button class="subnav-btn" data-version="v2">V2</button>
+          <button class="subnav-btn" data-version="v3">V3</button>
+          <button class="subnav-btn" data-version="v4">V4</button>
+          <button class="subnav-btn" data-version="v5">V5</button>
+        </div>
+
+        <div id="modelPanel" class="model-panel"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const modelInfo = {
+      v1: {
+        title: "V1 - Baseline",
+        solving: "Creates a weak reference point to measure improvements.",
+        upgrade: "Simple linear model with limited preprocessing, single split, and no tuning.",
+        code:
+`from __future__ import annotations
+
+from typing import Dict, Tuple
+
+import numpy as np
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_score,
+    r2_score,
+    recall_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
+
+def _evaluate(y_true, y_pred, task_type: str) -> Dict[str, float]:
+    if task_type == "classification":
+        return {
+            "accuracy": float(accuracy_score(y_true, y_pred)),
+            "f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
+            "precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
+            "recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
+        }
+    rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
+    return {"mae": float(mean_absolute_error(y_true, y_pred)), "rmse": rmse, "r2": float(r2_score(y_true, y_pred))}
+
+def train_v1(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
+    data = x.copy()
+    data["__target__"] = y
+    data = data.dropna()
+    x_clean = data.drop(columns="__target__")
+    y_clean = data["__target__"]
+    x_train, x_test, y_train, y_test = train_test_split(x_clean, y_clean, test_size=0.2, random_state=42)
+    estimator = LogisticRegression(max_iter=1000, random_state=42) if task_type == "classification" else LinearRegression()
+    pipeline = Pipeline(steps=[("encode", OneHotEncoder(handle_unknown="ignore")), ("model", estimator)])
+    pipeline.fit(x_train, y_train)
+    preds = pipeline.predict(x_test)
+    metrics = _evaluate(y_test, preds, task_type)
+    return pipeline, metrics`
+      },
+      v2: {
+        title: "V2 - Improved preprocessing + RandomForest",
+        solving: "Fixes V1 data loss and weak handling of mixed feature types.",
+        upgrade: "Adds imputation, one-hot encoding, scaling, and stronger non-linear model.",
+        code:
+`from __future__ import annotations
+
+from typing import Dict, Tuple
+
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.metrics import (
+    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
+    precision_score, r2_score, recall_score
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+
+from utils.preprocess import build_preprocessor
+
+def _evaluate(y_true, y_pred, task_type: str) -> Dict[str, float]:
+    if task_type == "classification":
+        return {
+            "accuracy": float(accuracy_score(y_true, y_pred)),
+            "f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
+            "precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
+            "recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
+        }
+    rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
+    return {"mae": float(mean_absolute_error(y_true, y_pred)), "rmse": rmse, "r2": float(r2_score(y_true, y_pred))}
+
+def train_v2(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+    estimator = (
+        RandomForestClassifier(n_estimators=250, random_state=42, n_jobs=-1)
+        if task_type == "classification"
+        else RandomForestRegressor(n_estimators=250, random_state=42, n_jobs=-1)
+    )
+    pipeline = Pipeline(steps=[("preprocess", build_preprocessor(x)), ("model", estimator)])
+    pipeline.fit(x_train, y_train)
+    preds = pipeline.predict(x_test)
+    metrics = _evaluate(y_test, preds, task_type)
+    return pipeline, metrics`
+      },
+      v3: {
+        title: "V3 - Feature engineering + GridSearch",
+        solving: "Improves feature representation and reduces noisy predictors.",
+        upgrade: "Adds engineered features and CV-based tuning for better generalization.",
+        code:
+`from __future__ import annotations
+
+from typing import Dict, Tuple
+
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.feature_selection import SelectFromModel
+from sklearn.metrics import (
+    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
+    precision_score, r2_score, recall_score
+)
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from utils.preprocess import build_preprocessor
+
+def _build_search(task_type: str) -> GridSearchCV:
+    selector_model = (
+        RandomForestClassifier(n_estimators=120, random_state=42, n_jobs=-1)
+        if task_type == "classification"
+        else RandomForestRegressor(n_estimators=120, random_state=42, n_jobs=-1)
+    )
+    main_model = (
+        RandomForestClassifier(random_state=42, n_jobs=-1)
+        if task_type == "classification"
+        else RandomForestRegressor(random_state=42, n_jobs=-1)
+    )
+    pipeline = Pipeline(
+        steps=[
+            ("poly", PolynomialFeatures(include_bias=False)),
+            ("select", SelectFromModel(selector_model, threshold="median")),
+            ("model", main_model),
+        ]
+    )
+    param_grid = {
+        "poly__degree": [1, 2],
+        "model__n_estimators": [200, 350],
+        "model__max_depth": [None, 10, 16],
+        "model__min_samples_leaf": [1, 2, 4],
+    }
+    return GridSearchCV(estimator=pipeline, param_grid=param_grid, cv=5, n_jobs=-1)
+
+def train_v3(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float], Dict[str, object]]:
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+    preprocess = build_preprocessor(x)
+    x_train_transformed = preprocess.fit_transform(x_train, y_train)
+    x_test_transformed = preprocess.transform(x_test)
+    search = _build_search(task_type)
+    search.fit(x_train_transformed, y_train)
+    best_model = search.best_estimator_
+    full_pipeline = Pipeline(steps=[("preprocess", preprocess), ("engineered_model", best_model)])
+    return full_pipeline, {}, search.best_params_`
+      },
+      v4: {
+        title: "V4 - Advanced gradient boosting",
+        solving: "Addresses bias/variance with better nonlinear modeling and regularization.",
+        upgrade: "Uses HistGradientBoosting with percentile-based filtering and early stopping.",
+        code:
+`from __future__ import annotations
+
+from typing import Dict, Tuple
+
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.feature_selection import SelectPercentile, f_classif, f_regression
+from sklearn.metrics import (
+    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
+    precision_score, r2_score, recall_score
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from utils.preprocess import build_preprocessor
+
+def _build_estimator(task_type: str):
+    if task_type == "classification":
+        return HistGradientBoostingClassifier(
+            learning_rate=0.08, max_depth=8, max_iter=300,
+            l2_regularization=0.05, early_stopping=True, random_state=42
+        )
+    return HistGradientBoostingRegressor(
+        learning_rate=0.08, max_depth=8, max_iter=300,
+        l2_regularization=0.05, early_stopping=True, random_state=42
+    )
+
+def train_v4(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+    selector = SelectPercentile(score_func=f_classif, percentile=75) if task_type == "classification" else SelectPercentile(score_func=f_regression, percentile=75)
+    pipeline = Pipeline(steps=[("preprocess", build_preprocessor(x)), ("feature_select", selector), ("model", _build_estimator(task_type))])
+    pipeline.fit(x_train, y_train)
+    return pipeline, {}`
+      },
+      v5: {
+        title: "V5 - Optimized final model",
+        solving: "Fixes remaining V4 limits in search breadth and validation robustness.",
+        upgrade: "RandomizedSearchCV + RepeatedKFold/StratifiedKFold + broader parameter ranges.",
+        code:
+`from __future__ import annotations
+
+from typing import Dict, Tuple
+import numpy as np
+from scipy.stats import randint, uniform
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.feature_selection import SelectPercentile, f_classif, f_regression
+from sklearn.model_selection import RandomizedSearchCV, RepeatedKFold, StratifiedKFold, train_test_split
+from sklearn.pipeline import Pipeline
+from utils.preprocess import build_preprocessor
+
+def _build_pipeline(x, task_type: str) -> Pipeline:
+    preprocessor = build_preprocessor(x)
+    selector = SelectPercentile(score_func=f_classif, percentile=70) if task_type == "classification" else SelectPercentile(score_func=f_regression, percentile=70)
+    estimator = HistGradientBoostingClassifier(random_state=42) if task_type == "classification" else HistGradientBoostingRegressor(random_state=42)
+    return Pipeline(steps=[("preprocess", preprocessor), ("feature_select", selector), ("model", estimator)])
+
+def train_v5(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float], Dict[str, object]]:
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+    pipeline = _build_pipeline(x, task_type)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42) if task_type == "classification" else RepeatedKFold(n_splits=5, n_repeats=2, random_state=42)
+    scoring = "f1_weighted" if task_type == "classification" else "neg_root_mean_squared_error"
+    param_distributions = {
+        "feature_select__percentile": randint(50, 96),
+        "model__learning_rate": uniform(0.02, 0.18),
+        "model__max_iter": randint(200, 800),
+        "model__max_leaf_nodes": randint(15, 80),
+        "model__min_samples_leaf": randint(10, 60),
+        "model__l2_regularization": uniform(0.0, 0.4),
+        "model__max_depth": [None, 4, 6, 8, 10, 12],
+    }
+    search = RandomizedSearchCV(
+        estimator=pipeline, param_distributions=param_distributions,
+        n_iter=45, scoring=scoring, n_jobs=-1, cv=cv, random_state=42, verbose=0
+    )
+    search.fit(x_train, y_train)
+    return search.best_estimator_, {}, search.best_params_`
+      }
+    };
+
+    const panel = document.getElementById("modelPanel");
+    const buttons = document.querySelectorAll(".subnav-btn");
+
+    const codeCache = {};
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    async function getModelCode(version, fallbackCode) {
+      if (codeCache[version]) {
+        return codeCache[version];
+      }
+      try {
+        const response = await fetch("/api/model-code/" + version);
+        if (!response.ok) {
+          return fallbackCode;
+        }
+        const result = await response.json();
+        codeCache[version] = result.code;
+        return result.code;
+      } catch (_error) {
+        return fallbackCode;
+      }
+    }
+
+    async function render(version) {
+      const data = modelInfo[version];
+      const fullCode = await getModelCode(version, data.code);
+      panel.innerHTML =
+        "<h2>" + data.title + "</h2>" +
+        "<p><strong>What this version solves:</strong> " + data.solving + "</p>" +
+        "<p><strong>Why upgraded:</strong> " + data.upgrade + "</p>" +
+        '<div class="mini-title">Original model source code</div>' +
+        "<pre><code>" + escapeHtml(fullCode) + "</code></pre>";
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        await render(btn.dataset.version);
+      });
+    });
+
+    render("v1");
+  </script>
+</body>
+</html>

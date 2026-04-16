@@ -1,0 +1,54 @@
+MODEL EVOLUTION NOTES (V1 TO V5)
+================================
+
+V1 -> V2
+Problem in V1:
+- Rows with missing values were dropped, which loses information.
+- Preprocessing was minimal for mixed numeric/categorical features.
+- A simple baseline model underfit nonlinear behavior.
+
+How V2 solved it:
+- Added robust preprocessing with imputation, scaling, and one-hot encoding.
+- Switched to RandomForest for better nonlinear learning.
+- Reduced data loss and improved generalization.
+
+
+V2 -> V3
+Problem in V2:
+- Limited feature representation (mostly raw features only).
+- No systematic hyperparameter tuning.
+- Some noisy/weak features still reduced signal quality.
+
+How V3 solved it:
+- Added feature engineering (interaction/squared features).
+- Added model-based feature selection to reduce noisy predictors.
+- Added GridSearchCV (cross-validation based tuning).
+
+
+V3 -> V4
+Problem in V3:
+- RandomForest tuning space was limited.
+- Could still overfit and miss smoother gradient-based patterns.
+- Needed stronger regularization and better bias/variance control.
+
+How V4 solved it:
+- Switched to HistGradientBoosting model family.
+- Added SelectPercentile statistical filtering.
+- Used regularization and early stopping for better stability.
+
+
+V4 -> V5
+Problem in V4:
+- Hyperparameter search was still narrow.
+- Validation strategy could be more robust.
+- Feature percentile was fixed instead of tuned.
+
+How V5 solved it:
+- Used RandomizedSearchCV with broader parameter distributions.
+- Used stronger CV setup (RepeatedKFold/StratifiedKFold).
+- Tuned feature selection percentile together with model parameters.
+
+
+Why this helps users:
+- Every step addresses a clear weakness from the previous version.
+- The final model (V5) is the most optimized and usually gives best accuracy.

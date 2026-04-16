@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Model Showcase - Student Grade Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f0e;
+      --bg-card: #131614;
+      --bg-secondary: #1a1d1b;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text-primary: #f0f0ed;
+      --text-secondary: rgba(240,240,237,0.60);
+      --text-tertiary: rgba(240,240,237,0.35);
+      --accent: #1D9E75;
+      --accent-dim: rgba(29,158,117,0.14);
+      --font-display: "Syne", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,14,0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-links { display: flex; gap: 1.25rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4.8rem 2rem 2.6rem;
+    }
+    .hero-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-size: clamp(34px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .hero-title .accent { color: var(--accent); }
+    .hero-sub {
+      max-width: 680px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .hero-tags {
+      margin-top: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      border: 0.5px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 1rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .section-line {
+      flex: 1;
+      height: 0.5px;
+      background: var(--border);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-secondary);
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 0.7rem;
+    }
+    .card p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    .field label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      border: 0.5px solid var(--border);
+      background: #0f1211;
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      outline: none;
+    }
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(29,158,117,0.18);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+    .btn {
+      border: 0.5px solid rgba(29,158,117,0.3);
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(29,158,117,0.2); }
+
+    .output {
+      margin-top: 0.95rem;
+      border: 0.5px solid rgba(29,158,117,0.35);
+      border-radius: 8px;
+      background: rgba(29,158,117,0.08);
+      color: #b4ebd8;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .input-help {
+      margin-top: 1rem;
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      background: #0f1211;
+      padding: 12px;
+    }
+    .input-help h3 {
+      font-size: 14px;
+      margin-bottom: 0.5rem;
+    }
+    .input-help p {
+      margin-bottom: 0.8rem;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .input-help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .input-help-item {
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(255,255,255,0.01);
+    }
+    .input-help-item strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+    .input-help-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    footer {
+      border-top: 0.5px solid var(--border);
+      margin-top: 2.3rem;
+      padding: 1.6rem 2rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+    footer span { color: var(--accent); }
+
+    @media (max-width: 760px) {
+      nav { padding: 0 1rem; }
+      .hero, main { padding-left: 1rem; padding-right: 1rem; }
+      .nav-links { gap: 0.7rem; }
+      .nav-links a { font-size: 10px; }
+      .input-grid { grid-template-columns: 1fr; }
+      .input-help-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">ml-showcase / cse275</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="performance.html">Model Performance</a></li>
+      <li><a href="dataset.html">Dataset</a></li>
+      <li><a href="model-code.html">Model Code</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-label">Student Grade Prediction · Dashboard</div>
+    <h1 class="hero-title">Model progression <span class="accent">V1 -> V5</span></h1>
+    <p class="hero-sub">
+      This project predicts student final grade (<strong>G3</strong>) from profile and behavior features.
+      The dashboard shows model overview, quick test inputs, and links to full performance and code pages.
+    </p>
+    <div class="hero-tags">
+      <span class="tag">Scikit-Learn</span>
+      <span class="tag">HistGradientBoosting</span>
+      <span class="tag">RandomizedSearchCV</span>
+      <span class="tag">Default Test Inputs</span>
+      <span class="tag">Best model: V5</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-heading">
+        <span class="section-label">About model</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <h2>Why this model series</h2>
+        <p>
+          Each version addresses limitations of the previous one: from weak baseline assumptions in V1
+          to robust preprocessing, better feature selection, stronger validation, and tuned optimization in V5.
+        </p>
+        <p>
+          Use the input section below to test predictions quickly with default values and compare behavior across versions.
+        </p>
+      </article>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <span class="section-label">Input -> Output</span>
+        <div class="section-line"></div>
+      </div>
+      <article class="card">
+        <h2>Prediction panel</h2>
+        <p>Default values are prefilled so you can test immediately.</p>
+        <form id="predictForm">
+          <div class="input-grid">
+            <div class="field">
+              <label for="age">Age</label>
+              <input id="age" type="number" min="10" max="30" value="17" />
+            </div>
+            <div class="field">
+              <label for="studytime">Study time (1-4)</label>
+              <input id="studytime" type="number" min="1" max="4" value="2" />
+            </div>
+            <div class="field">
+              <label for="failures">Past failures</label>
+              <input id="failures" type="number" min="0" max="5" value="0" />
+            </div>
+            <div class="field">
+              <label for="absences">Absences</label>
+              <input id="absences" type="number" min="0" max="100" value="4" />
+            </div>
+            <div class="field">
+              <label for="g1">G1</label>
+              <input id="g1" type="number" min="0" max="20" value="12" />
+            </div>
+            <div class="field">
+              <label for="g2">G2</label>
+              <input id="g2" type="number" min="0" max="20" value="13" />
+            </div>
+            <div class="field">
+              <label for="model">Model version</label>
+              <select id="model">
+                <option value="v1">V1 Baseline</option>
+                <option value="v2">V2 Improved</option>
+                <option value="v3">V3 Feature Engineering</option>
+                <option value="v4">V4 Advanced</option>
+                <option value="v5" selected>V5 Optimized</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Predict Grade</button>
+          </div>
+        </form>
+        <div class="output" id="predictionOutput">Predicted G3: 13.2 (using V5)</div>
+        <div class="input-help">
+          <h3>Input guide: what to enter, range, and why it helps</h3>
+          <p>
+            Use realistic values so prediction is meaningful. Inputs outside normal student behavior can
+            reduce reliability because the model learned from typical school records.
+          </p>
+          <div class="input-help-grid">
+            <div class="input-help-item">
+              <strong>Age (10-30)</strong>
+              <span>Enter student age in years. Age can relate to maturity, class level, and study patterns.</span>
+            </div>
+            <div class="input-help-item">
+              <strong>Study time (1-4)</strong>
+              <span>1=very low to 4=very high weekly study time. More study time often supports higher grades.</span>
+            </div>
+            <div class="input-help-item">
+              <strong>Past failures (0-5)</strong>
+              <span>Number of previous course failures. Higher failures may indicate academic difficulty trend.</span>
+            </div>
+            <div class="input-help-item">
+              <strong>Absences (0-100)</strong>
+              <span>Total missed classes. Frequent absences usually reduce learning continuity and performance.</span>
+            </div>
+            <div class="input-help-item">
+              <strong>G1 and G2 (0-20)</strong>
+              <span>Previous period grades. These are strongest predictors because they track current performance.</span>
+            </div>
+            <div class="input-help-item">
+              <strong>Model version (V1-V5)</strong>
+              <span>Pick version to compare progression. V5 is most optimized and usually gives best accuracy.</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    CSE275 · Student Grade Prediction · <span>Theme aligned with previous dashboard</span>
+  </footer>
+
+  <script>
+    const form = document.getElementById("predictForm");
+    const output = document.getElementById("predictionOutput");
+
+    async function requestPrediction() {
+      const payload = {
+        age: Number(document.getElementById("age").value),
+        studytime: Number(document.getElementById("studytime").value),
+        failures: Number(document.getElementById("failures").value),
+        absences: Number(document.getElementById("absences").value),
+        G1: Number(document.getElementById("g1").value),
+        G2: Number(document.getElementById("g2").value),
+        model: document.getElementById("model").value
+      };
+
+      output.textContent = "Predicting from trained model...";
+      const response = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Prediction failed");
+      }
+
+      output.textContent =
+        "Predicted G3: " + result.predicted_g3 + " (using " + result.model.toUpperCase() + ", real trained model)";
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      try {
+        await requestPrediction();
+      } catch (error) {
+        output.textContent = "Prediction error: " + error.message;
+      }
+    });
+
+    // Trigger one real prediction using prefilled defaults.
+    requestPrediction().catch(function () {
+      output.textContent = "Prediction unavailable. Start backend with: python app.py";
+    });
+  </script>
+</body>
+</html>
