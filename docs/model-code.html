@@ -1,495 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML Showcase - Model Code</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Showcase – Model Code</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #0d0f0e;
-      --bg-card: #131614;
-      --bg-secondary: #1a1d1b;
-      --border: rgba(255,255,255,0.07);
-      --border-hover: rgba(255,255,255,0.14);
-      --text-primary: #f0f0ed;
-      --text-secondary: rgba(240,240,237,0.60);
-      --text-tertiary: rgba(240,240,237,0.35);
-      --accent: #1D9E75;
-      --accent-dim: rgba(29,158,117,0.14);
-      --font-display: "Syne", sans-serif;
-      --font-mono: "JetBrains Mono", monospace;
-    }
-    body { background: var(--bg); color: var(--text-primary); font-family: var(--font-display); }
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(13,15,14,0.86);
-      backdrop-filter: blur(12px);
-      border-bottom: 0.5px solid var(--border);
-      padding: 0 2rem;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-brand {
-      font-family: var(--font-mono);
-      color: var(--accent);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .nav-links { list-style: none; display: flex; gap: 1.25rem; }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .nav-links a:hover { color: var(--text-primary); }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d0f0e;--bg-card:#131614;--bg-secondary:#1a1d1b;--border:rgba(255,255,255,0.07);--border-hover:rgba(255,255,255,0.14);--text-primary:#f0f0ed;--text-secondary:rgba(240,240,237,.6);--text-tertiary:rgba(240,240,237,.35);--accent:#1D9E75;--accent-dim:rgba(29,158,117,.14);--font-display:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--font-mono:'Courier New',Courier,monospace}
+    body{background:var(--bg);color:var(--text-primary);font-family:var(--font-display);font-size:16px}
+    nav{position:sticky;top:0;z-index:100;background:rgba(13,15,14,.9);backdrop-filter:blur(14px);border-bottom:.5px solid var(--border);padding:0 3rem;height:62px;display:flex;align-items:center;justify-content:space-between}
+    .nav-brand{font-family:var(--font-mono);color:var(--accent);font-size:15px;text-transform:uppercase;letter-spacing:.08em}
+    .nav-links{list-style:none;display:flex;gap:2.5rem}
+    .nav-links a{text-decoration:none;color:var(--text-secondary);font-family:var(--font-mono);font-size:15px;text-transform:uppercase;letter-spacing:.1em;transition:color .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text-primary)}
+    .hero{max-width:1400px;margin:0 auto;padding:5rem 3rem 2.5rem}
+    .hero-label{color:var(--accent);font-family:var(--font-mono);font-size:14px;text-transform:uppercase;letter-spacing:.16em;margin-bottom:1rem}
+    .hero-title{font-size:clamp(36px,5vw,64px);line-height:1.04;letter-spacing:-.025em;margin-bottom:.8rem}
+    .hero-sub{max-width:700px;color:var(--text-secondary);font-size:18px;line-height:1.75}
+    main{max-width:1400px;margin:0 auto;padding:0 3rem 4rem}
+    .section-heading{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem}
+    .section-label{font-family:var(--font-mono);color:var(--text-tertiary);font-size:13px;text-transform:uppercase;letter-spacing:.14em}
+    .section-line{flex:1;height:.5px;background:var(--border)}
+    .card{background:var(--bg-card);border:.5px solid var(--border);border-radius:14px;padding:1.8rem;margin-bottom:1.2rem;transition:border-color .2s}
+    .card:hover{border-color:var(--border-hover)}
+    .subnav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.4rem}
+    .tab{border:.5px solid var(--border);border-radius:9px;background:#0f1211;color:var(--text-secondary);padding:10px 16px;font-family:var(--font-mono);font-size:14px;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;transition:all .15s}
+    .tab.active{border-color:rgba(29,158,117,.4);background:var(--accent-dim);color:var(--accent)}
+    .tab:hover:not(.active){color:var(--text-primary)}
+    .panel h2{font-size:22px;margin-bottom:.6rem}
+    .panel p{color:var(--text-secondary);font-size:17px;line-height:1.75;margin-bottom:.8rem}
+    .mini-lbl{font-family:var(--font-mono);color:var(--text-tertiary);font-size:13px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.6rem;margin-top:.4rem}
 
-    .hero {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 4.4rem 2rem 2rem;
-    }
-    .hero-label {
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      margin-bottom: 0.9rem;
-    }
-    .hero-title {
-      font-size: clamp(32px, 5vw, 56px);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.8rem;
-    }
-    .hero-sub {
-      max-width: 700px;
-      color: var(--text-secondary);
-      font-size: 14px;
-      line-height: 1.7;
-    }
+    /* Code block */
+    .code-wrap{position:relative;margin-bottom:1.4rem}
+    .copy-btn{position:absolute;top:12px;right:12px;z-index:10;border:.5px solid rgba(29,158,117,.35);background:rgba(13,15,14,.88);color:var(--accent);border-radius:7px;padding:6px 14px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(6px);transition:background .15s}
+    .copy-btn:hover{background:var(--accent-dim)}
+    pre code.hljs{border-radius:11px;font-size:14px;font-family:var(--font-mono);line-height:1.65;padding:16px;background:#0f1211!important}
 
-    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 3rem; }
-    .section-heading {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 1rem;
-    }
-    .section-label {
-      font-family: var(--font-mono);
-      color: var(--text-tertiary);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-    .section-line { flex: 1; height: 0.5px; background: var(--border); }
-    .card {
-      background: var(--bg-card);
-      border: 0.5px solid var(--border);
-      border-radius: 12px;
-      padding: 1.4rem;
-      margin-bottom: 1rem;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .card:hover { border-color: var(--border-hover); background: var(--bg-secondary); }
+    /* What changed */
+    .diff-box{border:.5px solid var(--border);border-radius:11px;background:rgba(255,255,255,.015);padding:1.2rem 1.6rem}
+    .diff-box h3{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-tertiary);margin-bottom:.9rem}
+    .diff-box ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+    .diff-box li{font-size:16px;color:var(--text-secondary);line-height:1.6;padding-left:1.4rem;position:relative}
+    .diff-box li::before{content:"+";position:absolute;left:0;color:var(--accent);font-family:var(--font-mono);font-weight:700;font-size:16px}
+    .diff-box .note{color:var(--text-tertiary);font-family:var(--font-mono);font-size:15px;font-style:italic}
 
-    .subnav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .subnav-btn {
-      border: 0.5px solid var(--border);
-      border-radius: 8px;
-      background: #0f1211;
-      color: var(--text-secondary);
-      padding: 8px 11px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-    .subnav-btn.active {
-      border-color: rgba(29,158,117,0.35);
-      background: var(--accent-dim);
-      color: var(--accent);
-    }
-
-    .model-panel h2 { font-size: 20px; margin-bottom: 0.6rem; }
-    .model-panel p {
-      color: var(--text-secondary);
-      font-size: 14px;
-      line-height: 1.7;
-      margin-bottom: 0.7rem;
-    }
-    .mini-title {
-      margin-top: 0.4rem;
-      margin-bottom: 0.5rem;
-      font-family: var(--font-mono);
-      color: var(--text-tertiary);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    pre {
-      overflow-x: auto;
-      border: 0.5px solid var(--border);
-      border-radius: 10px;
-      background: #0f1211;
-      padding: 12px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-      color: #d9e3de;
-      line-height: 1.6;
-      white-space: pre;
-    }
-
-    @media (max-width: 860px) {
-      nav { padding: 0 1rem; }
-      .hero, main { padding-left: 1rem; padding-right: 1rem; }
-    }
+    @media(max-width:860px){nav{padding:0 1.5rem}.hero,main{padding-left:1.5rem;padding-right:1.5rem}.nav-links{gap:1.2rem}}
   </style>
 </head>
 <body>
-  <nav>
-    <div class="nav-brand">ml-showcase / cse275</div>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="performance.html">Model Performance</a></li>
-      <li><a href="dataset.html">Dataset</a></li>
-      <li><a href="model-code.html">Model Code</a></li>
-    </ul>
-  </nav>
+<nav>
+  <div class="nav-brand">ml-showcase / cse275</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="dataset.html">Dataset</a></li>
+    <li><a href="model-code.html" class="active">Model Code</a></li>
+  </ul>
+</nav>
 
-  <header class="hero">
-    <div class="hero-label">Architecture journey</div>
-    <h1 class="hero-title">V1 to V5 model code breakdown</h1>
-    <p class="hero-sub">
-      Use the sub-navigation to switch model versions. Each section shows what problem that version solves,
-      why it is upgraded, and representative code.
-    </p>
-  </header>
+<header class="hero">
+  <div class="hero-label">Architecture journey</div>
+  <h1 class="hero-title">V1 to V5 code breakdown</h1>
+  <p class="hero-sub">Switch between model versions to see the source code, what problem each version solves, and exactly what changed from the previous iteration.</p>
+</header>
 
-  <main>
-    <section>
-      <div class="section-heading">
-        <span class="section-label">Model tabs</span>
-        <div class="section-line"></div>
-      </div>
-      <article class="card">
-        <div class="subnav">
-          <button class="subnav-btn active" data-version="v1">V1</button>
-          <button class="subnav-btn" data-version="v2">V2</button>
-          <button class="subnav-btn" data-version="v3">V3</button>
-          <button class="subnav-btn" data-version="v4">V4</button>
-          <button class="subnav-btn" data-version="v5">V5</button>
-        </div>
+<main>
+  <div class="section-heading"><span class="section-label">Model tabs</span><div class="section-line"></div></div>
+  <article class="card">
+    <div class="subnav">
+      <button class="tab active" data-v="v1">V1</button>
+      <button class="tab" data-v="v2">V2</button>
+      <button class="tab" data-v="v3">V3</button>
+      <button class="tab" data-v="v4">V4</button>
+      <button class="tab" data-v="v5">V5</button>
+    </div>
+    <div id="panel" class="panel"></div>
+  </article>
+</main>
 
-        <div id="modelPanel" class="model-panel"></div>
-      </article>
-    </section>
-  </main>
+<script>
+const INFO = {
+  v1:{title:"V1 — Baseline",solving:"Creates a weak reference point to measure all future improvements against.",upgrade:"Simple linear model, drops rows with missing values, no scaling, no tuning.",changed:null},
+  v2:{title:"V2 — Improved preprocessing + RandomForest",solving:"Fixes V1 data loss and weak handling of mixed feature types.",upgrade:"Adds imputation, one-hot encoding, scaling, and a non-linear RandomForest.",
+    changed:["Replaced dropna() with robust imputation — no data lost","Added StandardScaler for numeric features via ColumnTransformer","Upgraded from LinearRegression to RandomForestRegressor (250 trees)"]},
+  v3:{title:"V3 — Feature engineering + GridSearch",solving:"Improves feature representation and eliminates noisy predictors.",upgrade:"Adds polynomial features, model-based selection, and cross-validated tuning.",
+    changed:["Added PolynomialFeatures (degree 1–2) to create interaction terms","Added SelectFromModel for automatic feature selection","Added GridSearchCV with 5-fold cross-validation for systematic tuning"]},
+  v4:{title:"V4 — Advanced gradient boosting",solving:"Addresses bias/variance trade-off with a stronger model and regularisation.",upgrade:"Uses HistGradientBoosting with percentile filtering and early stopping.",
+    changed:["Switched to HistGradientBoostingRegressor — faster and handles missing values natively","Added SelectPercentile (top 75%) statistical feature filtering","Added L2 regularization + early stopping to prevent overfitting"]},
+  v5:{title:"V5 — Optimized final model",solving:"Fixes V4's narrow search space and single-pass cross-validation.",upgrade:"RandomizedSearchCV over broad distributions + RepeatedKFold + tunable percentile.",
+    changed:["Replaced GridSearchCV with RandomizedSearchCV (45 iterations) for broader search","Upgraded from KFold to RepeatedKFold (5×2) for more robust validation","Added feature percentile as a tunable hyperparameter inside the search space"]},
+};
+const cache={};
 
-  <script>
-    const modelInfo = {
-      v1: {
-        title: "V1 - Baseline",
-        solving: "Creates a weak reference point to measure improvements.",
-        upgrade: "Simple linear model with limited preprocessing, single split, and no tuning.",
-        code:
-`from __future__ import annotations
+async function getCode(ver,fallback){
+  if(cache[ver]) return cache[ver];
+  try{
+    const r=await fetch("/api/model-code/"+ver);
+    if(!r.ok) return fallback;
+    const d=await r.json();
+    cache[ver]=d.code; return d.code;
+  }catch{return fallback;}
+}
 
-from typing import Dict, Tuple
+async function render(ver){
+  const info=INFO[ver];
+  const code=await getCode(ver,"# Start backend to load live code:\n# python app.py");
+  const panel=document.getElementById("panel");
 
-import numpy as np
-from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    mean_absolute_error,
-    mean_squared_error,
-    precision_score,
-    r2_score,
-    recall_score,
-)
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+  let diffHtml="";
+  if(!info.changed){
+    diffHtml=`<div class="diff-box"><h3>What this version changed</h3><p class="note">V1 is the baseline — no previous version to compare against.</p></div>`;
+  } else {
+    const items=info.changed.map(c=>`<li>${c}</li>`).join("");
+    diffHtml=`<div class="diff-box"><h3>What this version changed</h3><ul>${items}</ul></div>`;
+  }
 
-def _evaluate(y_true, y_pred, task_type: str) -> Dict[str, float]:
-    if task_type == "classification":
-        return {
-            "accuracy": float(accuracy_score(y_true, y_pred)),
-            "f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
-            "precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
-            "recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
-        }
-    rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
-    return {"mae": float(mean_absolute_error(y_true, y_pred)), "rmse": rmse, "r2": float(r2_score(y_true, y_pred))}
+  panel.innerHTML=
+    `<h2>${info.title}</h2>`+
+    `<p><strong>What this solves:</strong> ${info.solving}</p>`+
+    `<p><strong>Why upgraded:</strong> ${info.upgrade}</p>`+
+    `<div class="mini-lbl">Source code</div>`+
+    `<div class="code-wrap"><button class="copy-btn" id="copyBtn">Copy</button><pre><code class="language-python" id="codeEl"></code></pre></div>`+
+    diffHtml;
 
-def train_v1(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
-    data = x.copy()
-    data["__target__"] = y
-    data = data.dropna()
-    x_clean = data.drop(columns="__target__")
-    y_clean = data["__target__"]
-    x_train, x_test, y_train, y_test = train_test_split(x_clean, y_clean, test_size=0.2, random_state=42)
-    estimator = LogisticRegression(max_iter=1000, random_state=42) if task_type == "classification" else LinearRegression()
-    pipeline = Pipeline(steps=[("encode", OneHotEncoder(handle_unknown="ignore")), ("model", estimator)])
-    pipeline.fit(x_train, y_train)
-    preds = pipeline.predict(x_test)
-    metrics = _evaluate(y_test, preds, task_type)
-    return pipeline, metrics`
-      },
-      v2: {
-        title: "V2 - Improved preprocessing + RandomForest",
-        solving: "Fixes V1 data loss and weak handling of mixed feature types.",
-        upgrade: "Adds imputation, one-hot encoding, scaling, and stronger non-linear model.",
-        code:
-`from __future__ import annotations
+  const el=document.getElementById("codeEl");
+  el.textContent=code;
+  hljs.highlightElement(el);
 
-from typing import Dict, Tuple
+  document.getElementById("copyBtn").addEventListener("click",async function(){
+    try{ await navigator.clipboard.writeText(code); this.textContent="Copied ✓"; }
+    catch{ this.textContent="Failed"; }
+    setTimeout(()=>{ this.textContent="Copy"; },2000);
+  });
+}
 
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.metrics import (
-    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
-    precision_score, r2_score, recall_score
-)
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",async()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    await render(btn.dataset.v);
+  });
+});
 
-from utils.preprocess import build_preprocessor
-
-def _evaluate(y_true, y_pred, task_type: str) -> Dict[str, float]:
-    if task_type == "classification":
-        return {
-            "accuracy": float(accuracy_score(y_true, y_pred)),
-            "f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
-            "precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
-            "recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
-        }
-    rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
-    return {"mae": float(mean_absolute_error(y_true, y_pred)), "rmse": rmse, "r2": float(r2_score(y_true, y_pred))}
-
-def train_v2(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
-    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
-    estimator = (
-        RandomForestClassifier(n_estimators=250, random_state=42, n_jobs=-1)
-        if task_type == "classification"
-        else RandomForestRegressor(n_estimators=250, random_state=42, n_jobs=-1)
-    )
-    pipeline = Pipeline(steps=[("preprocess", build_preprocessor(x)), ("model", estimator)])
-    pipeline.fit(x_train, y_train)
-    preds = pipeline.predict(x_test)
-    metrics = _evaluate(y_test, preds, task_type)
-    return pipeline, metrics`
-      },
-      v3: {
-        title: "V3 - Feature engineering + GridSearch",
-        solving: "Improves feature representation and reduces noisy predictors.",
-        upgrade: "Adds engineered features and CV-based tuning for better generalization.",
-        code:
-`from __future__ import annotations
-
-from typing import Dict, Tuple
-
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.feature_selection import SelectFromModel
-from sklearn.metrics import (
-    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
-    precision_score, r2_score, recall_score
-)
-from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import PolynomialFeatures
-from utils.preprocess import build_preprocessor
-
-def _build_search(task_type: str) -> GridSearchCV:
-    selector_model = (
-        RandomForestClassifier(n_estimators=120, random_state=42, n_jobs=-1)
-        if task_type == "classification"
-        else RandomForestRegressor(n_estimators=120, random_state=42, n_jobs=-1)
-    )
-    main_model = (
-        RandomForestClassifier(random_state=42, n_jobs=-1)
-        if task_type == "classification"
-        else RandomForestRegressor(random_state=42, n_jobs=-1)
-    )
-    pipeline = Pipeline(
-        steps=[
-            ("poly", PolynomialFeatures(include_bias=False)),
-            ("select", SelectFromModel(selector_model, threshold="median")),
-            ("model", main_model),
-        ]
-    )
-    param_grid = {
-        "poly__degree": [1, 2],
-        "model__n_estimators": [200, 350],
-        "model__max_depth": [None, 10, 16],
-        "model__min_samples_leaf": [1, 2, 4],
-    }
-    return GridSearchCV(estimator=pipeline, param_grid=param_grid, cv=5, n_jobs=-1)
-
-def train_v3(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float], Dict[str, object]]:
-    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
-    preprocess = build_preprocessor(x)
-    x_train_transformed = preprocess.fit_transform(x_train, y_train)
-    x_test_transformed = preprocess.transform(x_test)
-    search = _build_search(task_type)
-    search.fit(x_train_transformed, y_train)
-    best_model = search.best_estimator_
-    full_pipeline = Pipeline(steps=[("preprocess", preprocess), ("engineered_model", best_model)])
-    return full_pipeline, {}, search.best_params_`
-      },
-      v4: {
-        title: "V4 - Advanced gradient boosting",
-        solving: "Addresses bias/variance with better nonlinear modeling and regularization.",
-        upgrade: "Uses HistGradientBoosting with percentile-based filtering and early stopping.",
-        code:
-`from __future__ import annotations
-
-from typing import Dict, Tuple
-
-import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
-from sklearn.feature_selection import SelectPercentile, f_classif, f_regression
-from sklearn.metrics import (
-    accuracy_score, f1_score, mean_absolute_error, mean_squared_error,
-    precision_score, r2_score, recall_score
-)
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from utils.preprocess import build_preprocessor
-
-def _build_estimator(task_type: str):
-    if task_type == "classification":
-        return HistGradientBoostingClassifier(
-            learning_rate=0.08, max_depth=8, max_iter=300,
-            l2_regularization=0.05, early_stopping=True, random_state=42
-        )
-    return HistGradientBoostingRegressor(
-        learning_rate=0.08, max_depth=8, max_iter=300,
-        l2_regularization=0.05, early_stopping=True, random_state=42
-    )
-
-def train_v4(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float]]:
-    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
-    selector = SelectPercentile(score_func=f_classif, percentile=75) if task_type == "classification" else SelectPercentile(score_func=f_regression, percentile=75)
-    pipeline = Pipeline(steps=[("preprocess", build_preprocessor(x)), ("feature_select", selector), ("model", _build_estimator(task_type))])
-    pipeline.fit(x_train, y_train)
-    return pipeline, {}`
-      },
-      v5: {
-        title: "V5 - Optimized final model",
-        solving: "Fixes remaining V4 limits in search breadth and validation robustness.",
-        upgrade: "RandomizedSearchCV + RepeatedKFold/StratifiedKFold + broader parameter ranges.",
-        code:
-`from __future__ import annotations
-
-from typing import Dict, Tuple
-import numpy as np
-from scipy.stats import randint, uniform
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
-from sklearn.feature_selection import SelectPercentile, f_classif, f_regression
-from sklearn.model_selection import RandomizedSearchCV, RepeatedKFold, StratifiedKFold, train_test_split
-from sklearn.pipeline import Pipeline
-from utils.preprocess import build_preprocessor
-
-def _build_pipeline(x, task_type: str) -> Pipeline:
-    preprocessor = build_preprocessor(x)
-    selector = SelectPercentile(score_func=f_classif, percentile=70) if task_type == "classification" else SelectPercentile(score_func=f_regression, percentile=70)
-    estimator = HistGradientBoostingClassifier(random_state=42) if task_type == "classification" else HistGradientBoostingRegressor(random_state=42)
-    return Pipeline(steps=[("preprocess", preprocessor), ("feature_select", selector), ("model", estimator)])
-
-def train_v5(x, y, task_type: str) -> Tuple[Pipeline, Dict[str, float], Dict[str, object]]:
-    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
-    pipeline = _build_pipeline(x, task_type)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42) if task_type == "classification" else RepeatedKFold(n_splits=5, n_repeats=2, random_state=42)
-    scoring = "f1_weighted" if task_type == "classification" else "neg_root_mean_squared_error"
-    param_distributions = {
-        "feature_select__percentile": randint(50, 96),
-        "model__learning_rate": uniform(0.02, 0.18),
-        "model__max_iter": randint(200, 800),
-        "model__max_leaf_nodes": randint(15, 80),
-        "model__min_samples_leaf": randint(10, 60),
-        "model__l2_regularization": uniform(0.0, 0.4),
-        "model__max_depth": [None, 4, 6, 8, 10, 12],
-    }
-    search = RandomizedSearchCV(
-        estimator=pipeline, param_distributions=param_distributions,
-        n_iter=45, scoring=scoring, n_jobs=-1, cv=cv, random_state=42, verbose=0
-    )
-    search.fit(x_train, y_train)
-    return search.best_estimator_, {}, search.best_params_`
-      }
-    };
-
-    const panel = document.getElementById("modelPanel");
-    const buttons = document.querySelectorAll(".subnav-btn");
-
-    const codeCache = {};
-
-    function escapeHtml(text) {
-      return text
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-    }
-
-    async function getModelCode(version, fallbackCode) {
-      if (codeCache[version]) {
-        return codeCache[version];
-      }
-      try {
-        const response = await fetch("/api/model-code/" + version);
-        if (!response.ok) {
-          return fallbackCode;
-        }
-        const result = await response.json();
-        codeCache[version] = result.code;
-        return result.code;
-      } catch (_error) {
-        return fallbackCode;
-      }
-    }
-
-    async function render(version) {
-      const data = modelInfo[version];
-      const fullCode = await getModelCode(version, data.code);
-      panel.innerHTML =
-        "<h2>" + data.title + "</h2>" +
-        "<p><strong>What this version solves:</strong> " + data.solving + "</p>" +
-        "<p><strong>Why upgraded:</strong> " + data.upgrade + "</p>" +
-        '<div class="mini-title">Original model source code</div>' +
-        "<pre><code>" + escapeHtml(fullCode) + "</code></pre>";
-    }
-
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        buttons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        await render(btn.dataset.version);
-      });
-    });
-
-    render("v1");
-  </script>
+render("v1");
+</script>
 </body>
 </html>

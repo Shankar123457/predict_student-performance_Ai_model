@@ -1,394 +1,355 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML Showcase - Dataset Explorer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Showcase – Dataset Explorer</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #0d0f0e;
-      --bg-card: #131614;
-      --bg-secondary: #1a1d1b;
-      --border: rgba(255,255,255,0.07);
-      --border-hover: rgba(255,255,255,0.14);
-      --text-primary: #f0f0ed;
-      --text-secondary: rgba(240,240,237,0.60);
-      --text-tertiary: rgba(240,240,237,0.35);
-      --accent: #1D9E75;
-      --font-display: "Syne", sans-serif;
-      --font-mono: "JetBrains Mono", monospace;
-    }
-    body { background: var(--bg); color: var(--text-primary); font-family: var(--font-display); }
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(13,15,14,0.86);
-      backdrop-filter: blur(12px);
-      border-bottom: 0.5px solid var(--border);
-      padding: 0 2rem;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-brand {
-      font-family: var(--font-mono);
-      color: var(--accent);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .nav-links { list-style: none; display: flex; gap: 1.25rem; }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .nav-links a:hover { color: var(--text-primary); }
-    .hero {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 4.5rem 2rem 2rem;
-    }
-    .hero-label {
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      margin-bottom: 0.9rem;
-    }
-    .hero-title {
-      font-size: clamp(32px, 5vw, 56px);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.8rem;
-    }
-    .hero-sub {
-      max-width: 760px;
-      color: var(--text-secondary);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 3rem; }
-    .section-heading {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 1rem;
-    }
-    .section-label {
-      font-family: var(--font-mono);
-      color: var(--text-tertiary);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-    .section-line { flex: 1; height: 0.5px; background: var(--border); }
-    .card {
-      background: var(--bg-card);
-      border: 0.5px solid var(--border);
-      border-radius: 12px;
-      padding: 1.4rem;
-      margin-bottom: 1rem;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .card:hover { border-color: var(--border-hover); background: var(--bg-secondary); }
-    .card h2 { font-size: 17px; margin-bottom: 0.8rem; }
-    .card p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 0.7rem; }
-    .canvas-wrap { position: relative; height: 360px; }
-    .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 0.9rem; flex-wrap: wrap; }
-    .controls label {
-      font-family: var(--font-mono);
-      color: var(--text-tertiary);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .controls select {
-      border: 0.5px solid var(--border);
-      background: #0f1211;
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-    }
-    .controls input[type="checkbox"] { accent-color: var(--accent); }
-    .status {
-      font-family: var(--font-mono);
-      color: var(--text-secondary);
-      font-size: 12px;
-    }
-    @media (max-width: 860px) {
-      nav { padding: 0 1rem; }
-      .hero, main { padding-left: 1rem; padding-right: 1rem; }
-      .canvas-wrap { height: 290px; }
-    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d0f0e;--bg-card:#131614;--bg-secondary:#1a1d1b;--border:rgba(255,255,255,0.07);--border-hover:rgba(255,255,255,0.14);--text-primary:#f0f0ed;--text-secondary:rgba(240,240,237,.6);--text-tertiary:rgba(240,240,237,.35);--accent:#1D9E75;--accent-dim:rgba(29,158,117,.14);--font-display:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--font-mono:'Courier New',Courier,monospace}
+    body{background:var(--bg);color:var(--text-primary);font-family:var(--font-display);font-size:16px}
+    nav{position:sticky;top:0;z-index:100;background:rgba(13,15,14,.9);backdrop-filter:blur(14px);border-bottom:.5px solid var(--border);padding:0 3rem;height:62px;display:flex;align-items:center;justify-content:space-between}
+    .nav-brand{font-family:var(--font-mono);color:var(--accent);font-size:15px;text-transform:uppercase;letter-spacing:.08em}
+    .nav-links{list-style:none;display:flex;gap:2.5rem}
+    .nav-links a{text-decoration:none;color:var(--text-secondary);font-family:var(--font-mono);font-size:15px;text-transform:uppercase;letter-spacing:.1em;transition:color .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text-primary)}
+    .hero{max-width:1400px;margin:0 auto;padding:5rem 3rem 2.5rem}
+    .hero-label{color:var(--accent);font-family:var(--font-mono);font-size:14px;text-transform:uppercase;letter-spacing:.16em;margin-bottom:1rem}
+    .hero-title{font-size:clamp(36px,5vw,64px);line-height:1.04;letter-spacing:-.025em;margin-bottom:.8rem}
+    .hero-sub{max-width:800px;color:var(--text-secondary);font-size:18px;line-height:1.75}
+    main{max-width:1400px;margin:0 auto;padding:0 3rem 4rem}
+    .section-heading{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem;margin-top:2.4rem}
+    .section-label{font-family:var(--font-mono);color:var(--text-tertiary);font-size:13px;text-transform:uppercase;letter-spacing:.14em}
+    .section-line{flex:1;height:.5px;background:var(--border)}
+    .card{background:var(--bg-card);border:.5px solid var(--border);border-radius:14px;padding:1.8rem;margin-bottom:1.2rem;transition:border-color .2s}
+    .card:hover{border-color:var(--border-hover)}
+    .card h2{font-size:24px;margin-bottom:.9rem}
+    .card p{color:var(--text-secondary);font-size:17px;line-height:1.7;margin-bottom:.7rem}
+
+    /* Overview stat cards */
+    .stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.4rem}
+    .stat-card{background:var(--bg-card);border:.5px solid var(--border);border-radius:14px;padding:1.4rem 1.2rem;text-align:center}
+    .stat-val{font-size:32px;font-weight:700;color:var(--accent);font-family:var(--font-mono);line-height:1}
+    .stat-lbl{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-tertiary);margin-top:.4rem}
+    .stat-sub{font-size:14px;color:var(--text-secondary);margin-top:.2rem}
+
+    /* 2-col grid */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    .canvas-wrap{position:relative;height:320px}
+    .canvas-wrap-tall{position:relative;height:420px}
+    .canvas-wrap-sm{position:relative;height:260px}
+
+    /* Controls */
+    .controls{display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:wrap}
+    .controls label{font-family:var(--font-mono);color:var(--text-tertiary);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+    .controls select{border:.5px solid var(--border);background:#0f1211;color:var(--text-primary);border-radius:8px;padding:8px 12px;font-size:15px;font-family:var(--font-mono)}
+    .controls input[type="checkbox"]{accent-color:var(--accent)}
+    .status-txt{font-family:var(--font-mono);color:var(--text-secondary);font-size:15px}
+
+    /* Insight chips */
+    .insight-row{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+    .insight{font-family:var(--font-mono);font-size:14px;padding:6px 14px;border-radius:20px;border:.5px solid var(--border);color:var(--text-secondary)}
+    .insight.pos{border-color:rgba(29,158,117,.4);color:var(--accent);background:var(--accent-dim)}
+    .insight.neg{border-color:rgba(248,113,113,.35);color:#f87171;background:rgba(248,113,113,.07)}
+
+    /* Dist stats */
+    .dist-stats{display:flex;gap:2rem;margin-bottom:1.2rem;flex-wrap:wrap}
+    .dst{font-family:var(--font-mono)}
+    .dst-lbl{font-size:12px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.12em}
+    .dst-val{font-size:20px;color:var(--text-primary);margin-top:2px}
+
+    @media(max-width:1000px){.stat-row{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr}}
+    @media(max-width:700px){nav{padding:0 1.5rem}.hero,main{padding-left:1.5rem;padding-right:1.5rem}.stat-row{grid-template-columns:1fr 1fr}.nav-links{gap:1.2rem}}
   </style>
 </head>
 <body>
-  <nav>
-    <div class="nav-brand">ml-showcase / cse275</div>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="performance.html">Model Performance</a></li>
-      <li><a href="dataset.html">Dataset</a></li>
-      <li><a href="model-code.html">Model Code</a></li>
-    </ul>
-  </nav>
+<nav>
+  <div class="nav-brand">ml-showcase / cse275</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="dataset.html" class="active">Dataset</a></li>
+    <li><a href="model-code.html">Model Code</a></li>
+  </ul>
+</nav>
 
-  <header class="hero">
-    <div class="hero-label">Dataset explorer</div>
-    <h1 class="hero-title">Dataset values in graph form</h1>
-    <p class="hero-sub">
-      This page plots dataset values directly from your real CSV. The first graph shows all numeric columns together
-      (normalized to 0 to 1 so all scales are visible), and the second graph shows raw values for a selected column.
-    </p>
-  </header>
+<header class="hero">
+  <div class="hero-label">Dataset explorer</div>
+  <h1 class="hero-title">Student data deep dive</h1>
+  <p class="hero-sub">395 Portuguese students. Explore grade distribution, key predictors, study behaviour, and how every feature relates to the final grade G3. All charts are computed live from your dataset.</p>
+</header>
 
-  <main>
-    <section>
-      <div class="section-heading">
-        <span class="section-label">All values graph</span>
-        <div class="section-line"></div>
+<main id="mainContent">
+
+  <!-- 1. Overview stats -->
+  <div class="section-heading"><span class="section-label">Overview</span><div class="section-line"></div></div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val" id="sTotal">—</div><div class="stat-lbl">Students</div></div>
+    <div class="stat-card"><div class="stat-val" id="sAvgG3">—</div><div class="stat-lbl">Avg G3</div><div class="stat-sub">out of 20</div></div>
+    <div class="stat-card"><div class="stat-val" id="sMedian">—</div><div class="stat-lbl">Median G3</div></div>
+    <div class="stat-card"><div class="stat-val" id="sPass">—</div><div class="stat-lbl">Pass rate</div><div class="stat-sub">G3 ≥ 10</div></div>
+    <div class="stat-card"><div class="stat-val" id="sTop">—</div><div class="stat-lbl">Top grades</div><div class="stat-sub">G3 ≥ 16</div></div>
+  </div>
+
+  <!-- 2. G3 distribution + Grade progression side by side -->
+  <div class="section-heading"><span class="section-label">Grade analysis</span><div class="section-line"></div></div>
+  <div class="two-col">
+    <article class="card">
+      <h2>G3 distribution</h2>
+      <p>Final grade spread across all 395 students.</p>
+      <div class="dist-stats">
+        <div class="dst"><div class="dst-lbl">Mean</div><div class="dst-val" id="distMean">—</div></div>
+        <div class="dst"><div class="dst-lbl">Median</div><div class="dst-val" id="distMedian">—</div></div>
+        <div class="dst"><div class="dst-lbl">Min</div><div class="dst-val" id="distMin">—</div></div>
+        <div class="dst"><div class="dst-lbl">Max</div><div class="dst-val" id="distMax">—</div></div>
       </div>
-      <article class="card">
-        <h2>All numeric columns (normalized)</h2>
-        <p>Every numeric column is plotted as a connected line across rows, so all values are visible in one graph.</p>
-        <div class="controls">
-          <label for="focusColumnSelect">Focus column</label>
-          <select id="focusColumnSelect"></select>
-          <label for="showOnlyFocus">
-            <input type="checkbox" id="showOnlyFocus" />
-            Show only focused
-          </label>
-          <label for="smoothLines">
-            <input type="checkbox" id="smoothLines" checked />
-            Smooth lines
-          </label>
-        </div>
-        <div class="canvas-wrap"><canvas id="allColumnsChart"></canvas></div>
-      </article>
-    </section>
+      <div class="canvas-wrap"><canvas id="distChart"></canvas></div>
+    </article>
+    <article class="card">
+      <h2>Grade progression G1 → G2 → G3</h2>
+      <p>Average grade across the three periods — shows how student performance evolves.</p>
+      <div class="canvas-wrap"><canvas id="progressChart"></canvas></div>
+    </article>
+  </div>
 
-    <section>
-      <div class="section-heading">
-        <span class="section-label">Single column graph</span>
-        <div class="section-line"></div>
-      </div>
-      <article class="card">
-        <h2>Raw values by selected feature</h2>
-        <div class="controls">
-          <label for="columnSelect">Choose column</label>
-          <select id="columnSelect"></select>
-          <span id="datasetStatus" class="status"></span>
-        </div>
-        <div class="canvas-wrap"><canvas id="singleColumnChart"></canvas></div>
-      </article>
-    </section>
-  </main>
+  <!-- 3. Study time + Failures impact -->
+  <div class="section-heading"><span class="section-label">Behavioural impact</span><div class="section-line"></div></div>
+  <div class="two-col">
+    <article class="card">
+      <h2>Study time vs average G3</h2>
+      <p>1 = &lt;2h/week, 2 = 2–5h, 3 = 5–10h, 4 = &gt;10h</p>
+      <div class="canvas-wrap-sm"><canvas id="studyChart"></canvas></div>
+    </article>
+    <article class="card">
+      <h2>Past failures vs average G3</h2>
+      <p>Number of previously failed courses and their impact on final grade.</p>
+      <div class="canvas-wrap-sm"><canvas id="failChart"></canvas></div>
+    </article>
+  </div>
 
-  <script>
-    const allChartCtx = document.getElementById("allColumnsChart");
-    const singleChartCtx = document.getElementById("singleColumnChart");
-    const columnSelect = document.getElementById("columnSelect");
-    const focusColumnSelect = document.getElementById("focusColumnSelect");
-    const showOnlyFocus = document.getElementById("showOnlyFocus");
-    const smoothLines = document.getElementById("smoothLines");
-    const datasetStatus = document.getElementById("datasetStatus");
+  <!-- 4. Feature correlation -->
+  <div class="section-heading"><span class="section-label">Feature correlation with G3</span><div class="section-line"></div></div>
+  <article class="card">
+    <h2>Pearson correlation with G3</h2>
+    <p>Shows how strongly each feature relates to the final grade. Positive = higher feature → higher grade; negative = opposite.</p>
+    <div class="insight-row" id="insightRow"></div>
+    <div style="height:360px;margin-top:1.2rem"><canvas id="corrChart"></canvas></div>
+  </article>
 
-    const palette = ["#1D9E75", "#8AD4FF", "#CFA0FF", "#FFB870", "#FF8FA3", "#B6E880", "#77D9E8", "#F7A8FF"];
-    let datasetPayload = null;
-    let singleChart = null;
-    let allColumnsChart = null;
+  <!-- 5. All columns normalised (existing) -->
+  <div class="section-heading"><span class="section-label">All features (normalised)</span><div class="section-line"></div></div>
+  <article class="card">
+    <h2>All numeric columns across students</h2>
+    <p>Every column normalised 0–1. Use focus to highlight one line.</p>
+    <div class="controls">
+      <label for="focusSel">Focus</label>
+      <select id="focusSel"></select>
+      <label><input type="checkbox" id="onlyFocus" /> Show only focused</label>
+      <label><input type="checkbox" id="smoothCk" checked /> Smooth</label>
+      <span class="status-txt" id="statusTxt"></span>
+    </div>
+    <div class="canvas-wrap-tall"><canvas id="allChart"></canvas></div>
+  </article>
 
-    function movingAverage(values, windowSize) {
-      if (windowSize <= 1 || values.length < windowSize) {
-        return values;
-      }
-      const halfWindow = Math.floor(windowSize / 2);
-      return values.map((_, idx) => {
-        const start = Math.max(0, idx - halfWindow);
-        const end = Math.min(values.length - 1, idx + halfWindow);
-        let total = 0;
-        let count = 0;
-        for (let i = start; i <= end; i++) {
-          total += values[i];
-          count++;
-        }
-        return total / count;
-      });
-    }
+  <!-- 6. Single column raw -->
+  <div class="section-heading"><span class="section-label">Single column</span><div class="section-line"></div></div>
+  <article class="card">
+    <h2>Raw values by feature</h2>
+    <div class="controls">
+      <label for="colSel">Column</label>
+      <select id="colSel"></select>
+    </div>
+    <div class="canvas-wrap"><canvas id="singleChart"></canvas></div>
+  </article>
 
-    function buildAllColumnsChart(payload) {
-      const focusColumn = focusColumnSelect.value;
-      const focusEnabled = focusColumn !== "__all__";
-      const onlyFocused = showOnlyFocus.checked && focusEnabled;
-      const applySmoothing = smoothLines.checked;
+</main>
 
-      const datasets = payload.columns
-        .filter((col) => !onlyFocused || col === focusColumn)
-        .map((col, index) => {
-          const isFocus = col === focusColumn;
-          const rawData = payload.normalized_values[col];
-          const data = applySmoothing ? movingAverage(rawData, 7) : rawData;
-          return {
-            label: col,
-            data,
-            borderColor: (focusEnabled && !isFocus) ? "rgba(160,160,160,0.18)" : palette[index % palette.length],
-            borderWidth: (focusEnabled && !isFocus) ? 1 : 2.4,
-            pointRadius: 0,
-            tension: applySmoothing ? 0.35 : 0.2,
-            fill: false
-          };
-        });
+<script>
+const TC="rgba(240,240,237,.6)",GC="rgba(255,255,255,.05)",AC="#1D9E75";
+const palette=["#1D9E75","#8AD4FF","#CFA0FF","#FFB870","#FF8FA3","#B6E880","#77D9E8","#F7A8FF"];
+let ds=null, statsData=null, charts={};
 
-      if (allColumnsChart) {
-        allColumnsChart.destroy();
-      }
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
 
-      allColumnsChart = new Chart(allChartCtx, {
-        type: "line",
-        data: { labels: payload.labels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "rgba(240,240,237,0.65)", boxWidth: 12 }, maxHeight: 56 },
-            tooltip: { mode: "index", intersect: false }
-          },
-          interaction: { mode: "nearest", intersect: false },
-          scales: {
-            x: {
-              ticks: { color: "rgba(240,240,237,0.55)", maxTicksLimit: 10 },
-              grid: { color: "rgba(255,255,255,0.05)" }
-            },
-            y: {
-              min: 0,
-              max: 1,
-              title: { display: true, text: "Normalized value (0-1)", color: "rgba(240,240,237,0.7)" },
-              ticks: { color: "rgba(240,240,237,0.55)" },
-              grid: { color: "rgba(255,255,255,0.05)" }
-            }
-          }
-        }
-      });
-    }
+// ── Correlation chart ──────────────────────────────────────────────────────
+function pearson(x,y){
+  const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;
+  const num=x.reduce((s,xi,i)=>s+(xi-mx)*(y[i]-my),0);
+  const den=Math.sqrt(x.reduce((s,xi)=>s+(xi-mx)**2,0)*y.reduce((s,yi)=>s+(yi-my)**2,0));
+  return den===0?0:num/den;
+}
 
-    function renderSingleColumn(columnName) {
-      const values = datasetPayload.values[columnName];
-      if (singleChart) {
-        singleChart.destroy();
-      }
-      singleChart = new Chart(singleChartCtx, {
-        type: "line",
-        data: {
-          labels: datasetPayload.labels,
-          datasets: [{
-            label: columnName,
-            data: values,
-            borderColor: "#1D9E75",
-            backgroundColor: "rgba(29,158,117,0.12)",
-            borderWidth: 2,
-            pointRadius: 2,
-            pointBackgroundColor: "#1D9E75",
-            tension: 0.25,
-            fill: true
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: {
-              ticks: { color: "rgba(240,240,237,0.55)", maxTicksLimit: 10 },
-              grid: { color: "rgba(255,255,255,0.05)" }
-            },
-            y: {
-              ticks: { color: "rgba(240,240,237,0.55)" },
-              grid: { color: "rgba(255,255,255,0.05)" }
-            }
-          }
-        }
-      });
-    }
+function buildCorr(payload){
+  const g3=payload.values["G3"];
+  if(!g3) return;
+  const corrs=[];
+  for(const col of payload.columns){
+    if(col==="G3") continue;
+    const r=pearson(payload.values[col],g3);
+    corrs.push({col,r});
+  }
+  corrs.sort((a,b)=>b.r-a.r);
 
-    async function loadDataset() {
-      datasetStatus.textContent = "Loading dataset...";
-      const response = await fetch("/api/dataset");
-      const contentType = response.headers.get("content-type") || "";
-      let payload = null;
+  // Insights
+  const row=document.getElementById("insightRow"); row.innerHTML="";
+  corrs.slice(0,4).forEach(c=>{
+    const chip=document.createElement("div");
+    chip.className="insight pos";
+    chip.textContent=c.col+" +"+c.r.toFixed(2);
+    row.appendChild(chip);
+  });
+  corrs.slice(-3).forEach(c=>{
+    const chip=document.createElement("div");
+    chip.className="insight neg";
+    chip.textContent=c.col+" "+c.r.toFixed(2);
+    row.appendChild(chip);
+  });
 
-      if (contentType.includes("application/json")) {
-        payload = await response.json();
-      } else {
-        const raw = await response.text();
-        throw new Error(
-          "Dataset API did not return JSON. Start backend with: py app.py and open http://127.0.0.1:5000/dataset.html. Server response starts with: " +
-          raw.slice(0, 80)
-        );
-      }
+  const cols=corrs.map(c=>c.col),vals=corrs.map(c=>c.r);
+  const colors=vals.map(v=>v>=0?"rgba(29,158,117,.6)":"rgba(248,113,113,.6)");
+  mk("corrChart",{type:"bar",data:{labels:cols,datasets:[{label:"Correlation with G3",data:vals,backgroundColor:colors,borderColor:colors.map(c=>c.replace(".6","1")),borderWidth:1.5,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" r = "+c.raw.toFixed(3)}}},
+  scales:{x:{ticks:{color:TC,font:{size:12,family:"'JetBrains Mono',monospace"}},grid:{color:GC}},y:{ticks:{color:TC,font:{size:12}},grid:{color:GC},min:-1,max:1}}}});
+}
 
-      if (!response.ok) {
-        throw new Error(payload.error || "Could not load dataset");
-      }
+// ── G3 distribution ────────────────────────────────────────────────────────
+function buildDist(payload){
+  const g3=payload.values["G3"];
+  if(!g3) return;
+  const bins=[{l:"0–4",lo:0,hi:4},{l:"5–9",lo:5,hi:9},{l:"10–12",lo:10,hi:12},{l:"13–15",lo:13,hi:15},{l:"16–18",lo:16,hi:18},{l:"19–20",lo:19,hi:20}];
+  const counts=bins.map(b=>g3.filter(v=>v>=b.lo&&v<=b.hi).length);
+  const mean=g3.reduce((a,b)=>a+b)/g3.length;
+  const sorted=[...g3].sort((a,b)=>a-b);
+  const mid=Math.floor(sorted.length/2);
+  const median=sorted.length%2===0?(sorted[mid-1]+sorted[mid])/2:sorted[mid];
+  document.getElementById("distMean").textContent=mean.toFixed(2);
+  document.getElementById("distMedian").textContent=median.toFixed(2);
+  document.getElementById("distMin").textContent=Math.min(...g3);
+  document.getElementById("distMax").textContent=Math.max(...g3);
+  mk("distChart",{type:"bar",data:{labels:bins.map(b=>b.l),datasets:[{label:"Students",data:counts,backgroundColor:"rgba(29,158,117,.55)",borderColor:AC,borderWidth:1.5,borderRadius:7}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{ticks:{color:TC,font:{size:13}},grid:{color:GC},title:{display:true,text:"Grade range",color:TC,font:{size:13}}},y:{ticks:{color:TC,font:{size:12}},grid:{color:GC},beginAtZero:true,title:{display:true,text:"Students",color:TC,font:{size:13}}}}}});
+}
 
-      datasetPayload = payload;
-      datasetStatus.textContent =
-        "Showing " + payload.row_count_plotted + " of " + payload.row_count_total + " rows";
+// ── Grade progression ──────────────────────────────────────────────────────
+function buildProgress(payload){
+  const avgs=["G1","G2","G3"].map(k=>{const v=payload.values[k]||[];return v.length?v.reduce((a,b)=>a+b)/v.length:0;});
+  mk("progressChart",{type:"bar",data:{labels:["G1 (Period 1)","G2 (Period 2)","G3 (Final)"],datasets:[{label:"Avg grade",data:avgs.map(v=>+v.toFixed(2)),backgroundColor:["rgba(138,212,255,.5)","rgba(207,160,255,.5)","rgba(29,158,117,.6)"],borderColor:["#8AD4FF","#CFA0FF",AC],borderWidth:1.5,borderRadius:8}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" avg: "+c.raw.toFixed(2)}}},
+  scales:{x:{ticks:{color:TC,font:{size:14}},grid:{color:GC}},y:{min:0,max:20,ticks:{color:TC,font:{size:13}},grid:{color:GC},title:{display:true,text:"Average grade",color:TC,font:{size:13}}}}}});
+}
 
-      columnSelect.innerHTML = "";
-      payload.columns.forEach((columnName) => {
-        const option = document.createElement("option");
-        option.value = columnName;
-        option.textContent = columnName;
-        columnSelect.appendChild(option);
-      });
+// ── Study time ─────────────────────────────────────────────────────────────
+function buildStudy(payload){
+  const st=payload.values["studytime"],g3=payload.values["G3"];
+  if(!st||!g3) return;
+  const groups={};
+  st.forEach((s,i)=>{if(!groups[s])groups[s]=[];groups[s].push(g3[i]);});
+  const labels=Object.keys(groups).sort().map(k=>({1:"1 (<2h)",2:"2 (2-5h)",3:"3 (5-10h)",4:"4 (>10h)"}[k]||k));
+  const vals=Object.keys(groups).sort().map(k=>+(groups[k].reduce((a,b)=>a+b)/groups[k].length).toFixed(2));
+  mk("studyChart",{type:"bar",data:{labels,datasets:[{label:"Avg G3",data:vals,backgroundColor:"rgba(29,158,117,.55)",borderColor:AC,borderWidth:1.5,borderRadius:6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{ticks:{color:TC,font:{size:12}},grid:{color:GC}},y:{min:0,max:20,ticks:{color:TC,font:{size:12}},grid:{color:GC},title:{display:true,text:"Avg G3",color:TC}}}}});
+}
 
-      focusColumnSelect.innerHTML = "";
-      const allOption = document.createElement("option");
-      allOption.value = "__all__";
-      allOption.textContent = "All columns";
-      focusColumnSelect.appendChild(allOption);
-      payload.columns.forEach((columnName) => {
-        const option = document.createElement("option");
-        option.value = columnName;
-        option.textContent = columnName;
-        focusColumnSelect.appendChild(option);
-      });
+// ── Failures ───────────────────────────────────────────────────────────────
+function buildFail(payload){
+  const fa=payload.values["failures"],g3=payload.values["G3"];
+  if(!fa||!g3) return;
+  const groups={};
+  fa.forEach((f,i)=>{const k=String(f<=3?f:"4+");if(!groups[k])groups[k]=[];groups[k].push(g3[i]);});
+  const order=["0","1","2","3","4+"].filter(k=>groups[k]);
+  const labels=order.map(k=>k+" failure"+(k==="1"?"":"s"));
+  const vals=order.map(k=>+(groups[k].reduce((a,b)=>a+b)/groups[k].length).toFixed(2));
+  mk("failChart",{type:"bar",data:{labels,datasets:[{label:"Avg G3",data:vals,backgroundColor:vals.map((_,i)=>i===0?"rgba(29,158,117,.55)":"rgba(248,113,113,.45)"),borderColor:vals.map((_,i)=>i===0?AC:"#f87171"),borderWidth:1.5,borderRadius:6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{ticks:{color:TC,font:{size:12}},grid:{color:GC}},y:{min:0,max:20,ticks:{color:TC,font:{size:12}},grid:{color:GC},title:{display:true,text:"Avg G3",color:TC}}}}});
+}
 
-      buildAllColumnsChart(payload);
-      renderSingleColumn(payload.columns[0]);
-    }
+// ── All columns normalised ─────────────────────────────────────────────────
+function ma(arr,w){if(w<=1)return arr;const h=Math.floor(w/2);return arr.map((_,i)=>{const s=Math.max(0,i-h),e=Math.min(arr.length-1,i+h);let t=0,c=0;for(let j=s;j<=e;j++){t+=arr[j];c++;}return t/c;});}
 
-    columnSelect.addEventListener("change", function () {
-      renderSingleColumn(columnSelect.value);
+function buildAll(payload){
+  const focus=document.getElementById("focusSel").value;
+  const onlyF=document.getElementById("onlyFocus").checked&&focus!=="__all__";
+  const smooth=document.getElementById("smoothCk").checked;
+  const cols=payload.columns.filter(c=>!onlyF||c===focus);
+  const datasets=cols.map((col,i)=>{
+    const isFocus=col===focus&&focus!=="__all__";
+    const raw=payload.normalized_values[col];
+    return{label:col,data:smooth?ma(raw,7):raw,borderColor:(focus!=="__all__"&&!isFocus)?"rgba(160,160,160,.15)":palette[i%palette.length],borderWidth:(focus!=="__all__"&&!isFocus)?1:2,pointRadius:0,tension:smooth?.35:.2,fill:false};
+  });
+  if(charts["allChart"])charts["allChart"].destroy();
+  charts["allChart"]=new Chart(document.getElementById("allChart"),{type:"line",data:{labels:payload.labels,datasets},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:TC,boxWidth:12,font:{size:11}}},tooltip:{mode:"index",intersect:false}},
+  interaction:{mode:"nearest",intersect:false},
+  scales:{x:{ticks:{color:TC,maxTicksLimit:12,font:{size:11}},grid:{color:GC}},y:{min:0,max:1,title:{display:true,text:"Normalised (0–1)",color:TC},ticks:{color:TC,font:{size:11}},grid:{color:GC}}}}});
+}
+
+function buildSingle(payload,col){
+  const vals=payload.values[col];
+  if(charts["singleChart"])charts["singleChart"].destroy();
+  charts["singleChart"]=new Chart(document.getElementById("singleChart"),{type:"line",data:{labels:payload.labels,datasets:[{label:col,data:vals,borderColor:AC,backgroundColor:"rgba(29,158,117,.1)",borderWidth:2,pointRadius:1.5,pointBackgroundColor:AC,tension:.25,fill:true}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{ticks:{color:TC,maxTicksLimit:12,font:{size:11}},grid:{color:GC}},y:{ticks:{color:TC,font:{size:12}},grid:{color:GC}}}}});
+}
+
+// ── Load ───────────────────────────────────────────────────────────────────
+async function load(){
+  document.getElementById("statusTxt").textContent="Loading…";
+  const r=await fetch("/api/dataset");
+  if(!r.ok) throw new Error("Dataset API error");
+  const ct=r.headers.get("content-type")||"";
+  if(!ct.includes("application/json")) throw new Error("Server returned non-JSON");
+  const payload=await r.json();
+  ds=payload;
+
+  // Fill overview stats from values
+  const g3=payload.values["G3"]||[];
+  document.getElementById("sTotal").textContent=payload.row_count_total;
+  const avg=g3.length?g3.reduce((a,b)=>a+b)/g3.length:0;
+  const sorted=[...g3].sort((a,b)=>a-b);
+  const mid=Math.floor(sorted.length/2);
+  const med=sorted.length%2===0?(sorted[mid-1]+sorted[mid])/2:sorted[mid];
+  document.getElementById("sAvgG3").textContent=avg.toFixed(1);
+  document.getElementById("sMedian").textContent=med.toFixed(1);
+  document.getElementById("sPass").textContent=(g3.filter(v=>v>=10).length/g3.length*100).toFixed(0)+"%";
+  document.getElementById("sTop").textContent=(g3.filter(v=>v>=16).length/g3.length*100).toFixed(0)+"%";
+
+  // Populate selects
+  const focusSel=document.getElementById("focusSel"),colSel=document.getElementById("colSel");
+  focusSel.innerHTML="<option value='__all__'>All columns</option>";
+  let defaultFocus = null;
+  colSel.innerHTML="";
+  payload.columns.forEach(c=>{
+    ["focusSel","colSel"].forEach(id=>{
+      const o=document.createElement("option"); o.value=o.textContent=c;
+      document.getElementById(id).appendChild(o);
     });
-    focusColumnSelect.addEventListener("change", function () {
-      buildAllColumnsChart(datasetPayload);
-    });
-    showOnlyFocus.addEventListener("change", function () {
-      buildAllColumnsChart(datasetPayload);
-    });
-    smoothLines.addEventListener("change", function () {
-      buildAllColumnsChart(datasetPayload);
-    });
+    if (c === 'G3') defaultFocus = c;
+  });
 
-    loadDataset().catch((error) => {
-      const hint = " Ensure backend is running with: py app.py, then open http://127.0.0.1:5000/dataset.html";
-      datasetStatus.textContent = "Dataset load failed: " + error.message + "." + hint;
-    });
-  </script>
+  document.getElementById("statusTxt").textContent="Showing "+payload.row_count_plotted+" of "+payload.row_count_total+" rows";
+
+  buildDist(payload);
+  buildProgress(payload);
+  buildStudy(payload);
+  buildFail(payload);
+  buildCorr(payload);
+  // Default to G3 focused so the graph isn't messy
+  if (defaultFocus) { focusSel.value = defaultFocus; }
+  buildAll(payload);
+  buildSingle(payload, defaultFocus || payload.columns[0]);
+}
+
+document.getElementById("colSel").addEventListener("change",e=>ds&&buildSingle(ds,e.target.value));
+document.getElementById("focusSel").addEventListener("change",()=>ds&&buildAll(ds));
+document.getElementById("onlyFocus").addEventListener("change",()=>ds&&buildAll(ds));
+document.getElementById("smoothCk").addEventListener("change",()=>ds&&buildAll(ds));
+
+load().catch(err=>{
+  document.getElementById("statusTxt").textContent="Failed: "+err.message+" — run python app.py then open http://127.0.0.1:5000/dataset.html";
+});
+</script>
 </body>
 </html>

@@ -1,26 +1,28 @@
 {
   "v1": {
-    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v1_model.pkl",
+    "model_path": "/home/shankar/predict_student-performance_Ai_model/artifacts/v1_model.pkl",
     "task_type": "regression",
     "metrics": {
-      "mae": 1.5988680924258447,
-      "rmse": 2.329461610967808,
-      "r2": 0.7353631364008779
+      "mae": 1.5988684506058062,
+      "rmse": 2.329461741352571,
+      "r2": 0.7353631067763369
     },
-    "best_params": {}
+    "best_params": {},
+    "train_time_sec": 0.019
   },
   "v2": {
-    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v2_model.pkl",
+    "model_path": "/home/shankar/predict_student-performance_Ai_model/artifacts/v2_model.pkl",
     "task_type": "regression",
     "metrics": {
       "mae": 1.0630379746835446,
       "rmse": 1.7377845928478133,
       "r2": 0.8527242950645454
     },
-    "best_params": {}
+    "best_params": {},
+    "train_time_sec": 0.222
   },
   "v3": {
-    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v3_model.pkl",
+    "model_path": "/home/shankar/predict_student-performance_Ai_model/artifacts/v3_model.pkl",
     "task_type": "regression",
     "metrics": {
       "mae": 1.1145569620253168,
@@ -32,20 +34,22 @@
       "model__min_samples_leaf": 1,
       "model__n_estimators": 200,
       "poly__degree": 1
-    }
+    },
+    "train_time_sec": 26.694
   },
   "v4": {
-    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v4_model.pkl",
+    "model_path": "/home/shankar/predict_student-performance_Ai_model/artifacts/v4_model.pkl",
     "task_type": "regression",
     "metrics": {
       "mae": 1.5985326324888616,
       "rmse": 2.5168910470873676,
       "r2": 0.691064328694619
     },
-    "best_params": {}
+    "best_params": {},
+    "train_time_sec": 0.089
   },
   "v5": {
-    "model_path": "C:\\Users\\chana\\OneDrive\\Desktop\\275\\artifacts\\v5_model.pkl",
+    "model_path": "/home/shankar/predict_student-performance_Ai_model/artifacts/v5_model.pkl",
     "task_type": "regression",
     "metrics": {
       "mae": 1.1084997531744418,
@@ -60,6 +64,7 @@
       "model__max_iter": 220,
       "model__max_leaf_nodes": 38,
       "model__min_samples_leaf": 12
-    }
+    },
+    "train_time_sec": 12.852
   }
 }

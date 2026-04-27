@@ -1,0 +1,37 @@
+[
+  {
+    "version": "V1",
+    "mae": 1.5989,
+    "rmse": 2.3295,
+    "r2": 0.7354,
+    "train_time_sec": 0.019
+  },
+  {
+    "version": "V2",
+    "mae": 1.063,
+    "rmse": 1.7378,
+    "r2": 0.8527,
+    "train_time_sec": 0.222
+  },
+  {
+    "version": "V3",
+    "mae": 1.1146,
+    "rmse": 1.8351,
+    "r2": 0.8358,
+    "train_time_sec": 26.694
+  },
+  {
+    "version": "V4",
+    "mae": 1.5985,
+    "rmse": 2.5169,
+    "r2": 0.6911,
+    "train_time_sec": 0.089
+  },
+  {
+    "version": "V5",
+    "mae": 1.1085,
+    "rmse": 1.7903,
+    "r2": 0.8437,
+    "train_time_sec": 12.852
+  }
+]
